@@ -257,6 +257,14 @@ useEffect(() => {
                 path="/search"
                 element={<Pages.Search />}
               />
+              <Route
+                path="/wallet"
+                element={
+                  <ProtectedRoute isAuthenticated={isAuthenticated}>
+                    <Pages.Wallet />
+                  </ProtectedRoute>
+                }
+              />
             </Route>
 
             {/* Payment History - Outside UserLayout */}

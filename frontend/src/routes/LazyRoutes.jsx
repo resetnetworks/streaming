@@ -42,6 +42,7 @@ export const PaymentSuccess = lazy(() => import("../pages/user/PaymentSuccess"))
 export const PaymentFailure = lazy(() => import("../pages/user/PaymentFailure"));
 export const Help = lazy(() => import("../pages/user/Help"));
 export const PaymentHistory = lazy(() => import("../pages/user/PaymentHistory"));
+export const Wallet = lazy(() => import("../pages/user/Wallet"));
 export const DataDeletion = lazy(() => import("../pages/user/DataDeletion"));
 export const PrivacyPolicy = lazy(() => import("../pages/user/PrivacyPolicy"));
 export const SocialLoginCallback = lazy(() => import("../pages/user/SocialLoginCallback"));

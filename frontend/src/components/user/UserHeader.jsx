@@ -11,7 +11,7 @@ import {
   FiAlertCircle,
   FiGrid
 } from "react-icons/fi";
-import { IoChevronBackOutline } from "react-icons/io5";
+import { IoChevronBackOutline, IoWalletOutline } from "react-icons/io5";
 import { toast } from "sonner";
 
 import { selectCurrentUser } from "../../features/auth/authSelectors";
@@ -19,6 +19,9 @@ import { logoutUser } from "../../features/auth/authSlice";
 import { getAvatarColor } from "../../utills/helperFunctions";
 import { forceLogout } from "../../utills/axiosInstance";
 import { useMyWorkspaces } from "../../hooks/api/useWorkspace";
+import { useWalletBalance } from "../../hooks/api/useWallet";
+import { formatWalletBalance } from "./wallet/walletFormatters";
+import WalletModal from "./wallet/WalletModal";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useNotifications,
@@ -34,6 +37,7 @@ const UserHeader = () => {
   const [open, setOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [workspaceModalOpen, setWorkspaceModalOpen] = useState(false);
+  const [walletModalOpen, setWalletModalOpen] = useState(false);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -42,6 +46,14 @@ const UserHeader = () => {
   const { data: workspaces = [] } = useMyWorkspaces({
     enabled: !!isAuthenticated,
   });
+  const { data: walletData } = useWalletBalance({
+    enabled: !!isAuthenticated,
+    retry: 1,
+  });
+
+  const walletBalanceLabel = walletData
+    ? formatWalletBalance(walletData.balance ?? 0, walletData.currency)
+    : "Wallet";
 
   // Notification Hooks
   const { data: countData } = useUnreadNotificationCount({
@@ -201,6 +213,27 @@ const UserHeader = () => {
                   </li>
                 )}
                 <li
+                  className={`px-4 py-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                    isActive("/wallet")
+                      ? "text-white bg-slate-800/70"
+                      : "text-gray-300 hover:text-white"
+                  }`}
+                  onClick={() => {
+                    setOpen(false);
+                    navigate("/wallet");
+                  }}
+                >
+                  <span className="flex items-center gap-2">
+                    <IoWalletOutline />
+                    Wallet
+                  </span>
+                  {walletData && (
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 border border-slate-700 tabular-nums">
+                      {walletBalanceLabel}
+                    </span>
+                  )}
+                </li>
+                <li
                   className={`px-4 py-2 flex items-center gap-2 cursor-pointer transition-colors ${isActive("/payment-history") ? "" : ""}`}
                   style={{ color: isActive("/payment-history") ? '#4DB3FF' : undefined }}
                   onMouseEnter={e => e.currentTarget.style.color = '#4DB3FF'}
@@ -260,7 +293,45 @@ const UserHeader = () => {
         </div>
       )}
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 sm:gap-4">
+        {/* Wallet Quick Entry - authenticated users */}
+        {isAuthenticated && (
+          <button
+            type="button"
+            onClick={() => setWalletModalOpen(true)}
+            aria-label="Open wallet modal"
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-xs sm:text-sm font-medium transition-colors cursor-pointer shadow-sm ${
+              isActive("/wallet")
+                ? "bg-slate-100 border-slate-100 text-slate-950"
+                : "bg-slate-800/95 hover:bg-slate-700/95 border-slate-500/80 hover:border-slate-400 text-white"
+            }`}
+          >
+            <IoWalletOutline
+              className={`text-base flex-shrink-0 ${
+                isActive("/wallet") ? "text-slate-900" : "text-slate-100"
+              }`}
+            />
+            <span className="hidden sm:inline text-xs font-medium opacity-85">
+              Wallet
+            </span>
+            {walletData ? (
+              <span
+                className={`whitespace-nowrap tabular-nums font-semibold ${
+                  isActive("/wallet")
+                    ? "sm:border-l sm:border-slate-300 sm:pl-2 text-slate-950"
+                    : "sm:border-l sm:border-slate-600 sm:pl-2 text-white"
+                }`}
+              >
+                {walletBalanceLabel}
+              </span>
+            ) : (
+              <span className="sm:hidden whitespace-nowrap font-medium">
+                Wallet
+              </span>
+            )}
+          </button>
+        )}
+
         {/* Notification Bell - sirf authenticated users ke liye */}
         {isAuthenticated && (
           <div className="relative">
@@ -394,6 +465,11 @@ const UserHeader = () => {
           </div>
         </div>
       )}
+      {/* Wallet Quick Modal */}
+      <WalletModal
+        open={walletModalOpen}
+        onClose={() => setWalletModalOpen(false)}
+      />
     </div>
   );
 };
