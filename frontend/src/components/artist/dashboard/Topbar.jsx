@@ -4,15 +4,15 @@ import SelectUploadType from '../upload/SelectUploadType';
 
 const Topbar = ({ selectedTab, currentUploadPage, setCurrentUploadPage }) => {
   const [showUploadModal, setShowUploadModal] = useState(false);
-  
+
   // Determine display text based on current state
   let displayText;
-  
+
   if (currentUploadPage === "single") {
     displayText = "Single Upload";
   } else if (currentUploadPage === "album") {
     displayText = "Album Upload";
-  } else if (currentUploadPage === "mix"){
+  } else if (currentUploadPage === "mix") {
     displayText = "Mix Upload";
   } else if (currentUploadPage === "import") {
     displayText = "Universal Importer";
@@ -47,12 +47,12 @@ const Topbar = ({ selectedTab, currentUploadPage, setCurrentUploadPage }) => {
         </div>
         {!currentUploadPage && (
           <div className="flex gap-4 items-center">
-            <button
+            {/* <button
               onClick={() => handleImportTypeSelect("discography")}
               className="md:w-48 sm:w-40 w-36 h-9 sm:h-10 md:h-11 md:text-lg sm:text-sm text-xs font-semibold text-white border border-white/40 bg-white/5 rounded-lg transition-all duration-300 hover:bg-white/10 hover:border-white/60 active:scale-95 flex items-center justify-center cursor-pointer tracking-wider font-['Jura']"
             >
               Import Catalog
-            </button>
+            </button> */}
             <button
               onClick={() => setShowUploadModal(true)}
               className="md:w-32 sm:w-24 w-20 h-9 sm:h-10 md:h-11 md:text-lg sm:text-sm text-xs font-semibold text-white rounded-lg transition-all duration-300 hover:brightness-110 active:scale-95 flex items-center justify-center shadow-[0_0_15px_rgba(51,128,255,0.2)] cursor-pointer tracking-wider font-['Jura']"
@@ -75,7 +75,7 @@ const Topbar = ({ selectedTab, currentUploadPage, setCurrentUploadPage }) => {
       </div>
 
       {/* Upload Type Modal */}
-      <SelectUploadType 
+      <SelectUploadType
         isOpen={showUploadModal}
         onClose={() => setShowUploadModal(false)}
         onUploadTypeSelect={handleUploadTypeSelect}
